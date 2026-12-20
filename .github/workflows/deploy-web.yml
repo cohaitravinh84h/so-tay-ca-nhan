@@ -29,6 +29,9 @@ jobs:
       - name: Build Flutter Web
         run: |
           cd so_tay_ca_nhan
+          pwd
+          ls -la
+          head -n 12 pubspec.yaml
           if [ ! -d web ]; then
             flutter create --platforms=web --no-pub .
           fi
