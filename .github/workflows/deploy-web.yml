@@ -27,8 +27,8 @@ jobs:
         with:
           channel: stable
       - name: Build Flutter Web
-        working-directory: so_tay_ca_nhan
         run: |
+          cd so_tay_ca_nhan
           if [ ! -d web ]; then
             flutter create --platforms=web --no-pub .
           fi
