@@ -16,10 +16,40 @@ jobs:
           name: Bump compileSdk to 36 for plugin compatibility
           command: |
             cd so_tay_ca_nhan
+            # Patch the app module's compileSdk
             if [ -f android/app/build.gradle.kts ]; then
               sed -i 's/compileSdk = flutter\.compileSdkVersion/compileSdk = 36/' android/app/build.gradle.kts
             elif [ -f android/app/build.gradle ]; then
               sed -i 's/compileSdkVersion flutter\.compileSdkVersion/compileSdkVersion 36/' android/app/build.gradle
+            fi
+            # Force compileSdk 36 for all plugin subprojects (e.g. file_picker depends on
+            # flutter_plugin_android_lifecycle which requires compileSdk >= 36)
+            if [ -f android/build.gradle ]; then
+              cat >> android/build.gradle << 'GRADLE_EOF'
+
+subprojects {
+    afterEvaluate {
+        if (it.plugins.hasPlugin('com.android.library')) {
+            android {
+                compileSdkVersion 36
+            }
+        }
+    }
+}
+GRADLE_EOF
+            elif [ -f android/build.gradle.kts ]; then
+              cat >> android/build.gradle.kts << 'GRADLE_EOF'
+
+subprojects {
+    afterEvaluate {
+        if (plugins.hasPlugin("com.android.library")) {
+            extensions.configure<com.android.build.gradle.LibraryExtension> {
+                compileSdk = 36
+            }
+        }
+    }
+}
+GRADLE_EOF
             fi
       - run:
           name: Flutter pub get
