@@ -14,15 +14,7 @@ jobs:
             fi
       - run:
           name: Force compileSdk 36 for Android library plugins
-          command: |
-            cat << 'GRADLE' >> so_tay_ca_nhan/android/build.gradle.kts
-
-            subprojects {
-                plugins.withId("com.android.library") {
-                    extensions.findByType<com.android.build.gradle.BaseExtension>()?.compileSdkVersion(36)
-                }
-            }
-            GRADLE
+          command: printf '\nsubprojects {\n    plugins.withId("com.android.library") {\n        extensions.findByType<com.android.build.gradle.BaseExtension>()?.compileSdkVersion(36)\n    }\n}\n' >> so_tay_ca_nhan/android/build.gradle.kts
       - run:
           name: Flutter pub get
           command: |
