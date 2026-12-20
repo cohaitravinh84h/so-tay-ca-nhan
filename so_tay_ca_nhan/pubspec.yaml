@@ -1,38 +1,52 @@
-name: so_tay_ca_nhan
-description: Sổ Tay Cá Nhân & Trợ Lý Di Chuyển - ứng dụng offline-first (Flutter).
-publish_to: none
-version: 0.1.0+1
+version: 2.1
+jobs:
+  build_android_apk:
+    docker:
+      - image: ghcr.io/cirruslabs/flutter:stable
+    steps:
+      - checkout
+      - run:
+          name: Create android folder if missing
+          command: |
+            cd so_tay_ca_nhan
+            if [ ! -d android ]; then
+              flutter create --platforms=android --org vn.cohai --project-name so_tay_ca_nhan --no-pub .
+            fi
+      - run:
+          name: Force compileSdk 36 for Android library plugins
+          command: |
+            cat << 'GRADLE' >> so_tay_ca_nhan/android/build.gradle.kts
 
-environment:
-  sdk: ">=3.6.0 <4.0.0"
-
-dependencies:
-  flutter:
-    sdk: flutter
-  flutter_localizations:
-    sdk: flutter
-  flutter_riverpod: ^2.5.1
-  go_router: ^14.2.0
-  drift: ^2.20.0
-  drift_flutter: ^0.2.0
-  path_provider: ^2.1.4
-  uuid: ^4.4.2
-  intl: ^0.20.2
-  url_launcher: ^6.3.0
-  file_picker: ^8.1.2
-  image_picker: ^1.1.2
-  qr_flutter: ^4.1.0
-  pdf: ^3.11.1
-  printing: ^5.13.2
-  open_filex: ^4.5.0
-  path: ^1.9.0
-
-dev_dependencies:
-  flutter_test:
-    sdk: flutter
-  flutter_lints: ^4.0.0
-  build_runner: ^2.4.12
-  drift_dev: ^2.20.0
-
-flutter:
-  uses-material-design: true
+            subprojects {
+                plugins.withId("com.android.library") {
+                    extensions.findByType<com.android.build.gradle.BaseExtension>()?.compileSdkVersion(36)
+                }
+            }
+            GRADLE
+      - run:
+          name: Flutter pub get
+          command: |
+            cd so_tay_ca_nhan
+            flutter pub get
+      - run:
+          name: Generate Drift code
+          command: |
+            cd so_tay_ca_nhan
+            dart run build_runner build --delete-conflicting-outputs
+      - run:
+          name: Flutter analyze
+          command: |
+            cd so_tay_ca_nhan
+            flutter analyze --no-fatal-infos --no-fatal-warnings || true
+      - run:
+          name: Build release APK
+          command: |
+            cd so_tay_ca_nhan
+            flutter build apk --release
+      - store_artifacts:
+          path: so_tay_ca_nhan/build/app/outputs/flutter-apk/app-release.apk
+          destination: so-tay-ca-nhan.apk
+workflows:
+  build:
+    jobs:
+      - build_android_apk
