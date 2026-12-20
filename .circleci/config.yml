@@ -13,13 +13,14 @@ jobs:
               flutter create --platforms=android --org vn.cohai --project-name so_tay_ca_nhan --no-pub .
             fi
       - run:
-          name: Force compileSdk 36 for Android library plugins
-          command: printf '\nsubprojects {\n    plugins.withId("com.android.library") {\n        extensions.findByType<com.android.build.gradle.BaseExtension>()?.compileSdkVersion(36)\n    }\n}\n' >> so_tay_ca_nhan/android/build.gradle.kts
-      - run:
           name: Flutter pub get
           command: |
             cd so_tay_ca_nhan
             flutter pub get
+      - run:
+          name: Patch file_picker compileSdk to 36
+          command: |
+            find / -path '*/file_picker-*/android/build.gradle*' 2>/dev/null -exec sed -i -E 's/compileSdk(Version)?[[:space:]=]+[0-9]+/compileSdk 36/g' {} + -exec grep -n 'compileSdk' {} + || true
       - run:
           name: Generate Drift code
           command: |
