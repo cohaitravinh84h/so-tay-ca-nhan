@@ -27,6 +27,10 @@ jobs:
             cd so_tay_ca_nhan
             flutter pub get
       - run:
+          name: Bump compileSdk for plugins
+          command: |
+            find ~/.pub-cache -name "build.gradle" -exec sed -i 's/compileSdkVersion 34/compileSdkVersion 36/g' {} +
+      - run:
           name: Generate Drift code
           command: |
             cd so_tay_ca_nhan
