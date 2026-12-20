@@ -1,0 +1,31 @@
+version: 2.1
+jobs:
+  build_android_apk:
+    docker:
+      - image: ghcr.io/cirruslabs/flutter:stable
+    steps:
+      - checkout
+      - run:
+          name: Sinh thư mục android/ nếu chưa có
+          command: |
+            if [ ! -d android ]; then
+              flutter create --platforms=android --org vn.cohai --project-name so_tay_ca_nhan .
+            fi
+      - run:
+          name: Cho phép mở trình gọi điện (tel:) trên Android 11+
+          command: |
+            MANIFEST=android/app/src/main/AndroidManifest.xml
+            if ! grep -q 'android:scheme="tel"' "$MANIFEST"; then
+              sed -i 's#<application#<queries><intent><action android:name="android.intent.action.DIAL"/><data android:scheme="tel"/></intent></queries>\n    <application#' "$MANIFEST"
+            fi
+      - run: { name: Cài gói, command: flutter pub get }
+      - run: { name: Sinh mã Drift, command: dart run build_runner build --delete-conflicting-outputs }
+      - run: { name: Phân tích mã, command: flutter analyze --no-fatal-infos --no-fatal-warnings || true }
+      - run: { name: Build APK, command: flutter build apk --release }
+      - store_artifacts:
+          path: build/app/outputs/flutter-apk/app-release.apk
+          destination: so-tay-ca-nhan.apk
+workflows:
+  build:
+    jobs:
+      - build_android_apk
