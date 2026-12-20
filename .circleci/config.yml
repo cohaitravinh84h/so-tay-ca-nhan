@@ -20,7 +20,13 @@ jobs:
       - run:
           name: Patch file_picker compileSdk to 36
           command: |
-            find / -path '*/file_picker-*/android/build.gradle*' 2>/dev/null -exec sed -i -E 's/compileSdk(Version)?[[:space:]=]+[0-9]+/compileSdk 36/g' {} + -exec grep -n 'compileSdk' {} + || true
+            for f in $(find /root /home /opt -name "build.gradle*" -path "*file_picker*" 2>/dev/null); do
+              echo "=== BEFORE $f ==="
+              grep -n "compileSdk" "$f" || true
+              sed -i 's/compileSdkVersion 34/compileSdkVersion 36/g; s/compileSdkVersion 33/compileSdkVersion 36/g; s/compileSdkVersion 35/compileSdkVersion 36/g; s/compileSdk = 34/compileSdk = 36/g; s/compileSdk 34/compileSdk 36/g; s/compileSdkVersion(34)/compileSdkVersion(36)/g' "$f"
+              echo "=== AFTER $f ==="
+              grep -n "compileSdk" "$f" || true
+            done
       - run:
           name: Generate Drift code
           command: |
