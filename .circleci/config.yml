@@ -10,7 +10,7 @@ jobs:
           command: |
             cd so_tay_ca_nhan
             if [ ! -d android ]; then
-              flutter create --platforms=android --org vn.cohai --project-name so_tay_ca_nhan .
+              flutter create --platforms=android --org vn.cohai --project-name so_tay_ca_nhan --no-pub .
             fi
       - run:
           name: Flutter pub get
