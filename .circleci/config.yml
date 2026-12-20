@@ -18,7 +18,7 @@ jobs:
             fi
       - run:
           name: Force compileSdk 36 for Android library plugins
-          command: printf '\nsubprojects {\n    afterEvaluate {\n        (extensions.findByName("android") as? com.android.build.gradle.BaseExtension)?.compileSdkVersion(36)\n    }\n}\n' >> so_tay_ca_nhan/android/build.gradle.kts
+          command: printf '\ngradle.afterProject {\n    (extensions.findByName("android") as? com.android.build.gradle.BaseExtension)?.compileSdkVersion(36)\n}\n' >> so_tay_ca_nhan/android/build.gradle.kts
       - run:
           name: Flutter pub get
           command: |
