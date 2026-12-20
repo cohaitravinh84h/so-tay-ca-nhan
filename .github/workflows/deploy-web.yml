@@ -22,24 +22,29 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: stable
-     - name: Build Flutter Web
+
+      - name: Build Flutter Web
         run: |
           cd so_tay_ca_nhan
           if [ ! -d web ]; then
             flutter create --platforms=web --no-pub .
           fi
-          curl -fsSL -L -o web/sqlite3.wasm https://github.com/simolus3/drift/releases/latest/download/sqlite3.wasm
-          curl -fsSL -L -o web/drift_worker.js https://github.com/simolus3/drift/releases/latest/download/drift_worker.js
+          curl -fsSL -o web/sqlite3.wasm https://github.com/simolus3/sqlite3.dart/releases/latest/download/sqlite3.wasm
+          curl -fsSL -o web/drift_worker.js https://github.com/simolus3/drift/releases/latest/download/drift_worker.js
           flutter pub get
           dart run build_runner build --delete-conflicting-outputs
-          flutter build web --release --base-href "/so-tay-ca-nhan/"      - name: Upload Pages artifact
+          flutter build web --release --base-href "/so-tay-ca-nhan/"
+
+      - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: so_tay_ca_nhan/build/web
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
