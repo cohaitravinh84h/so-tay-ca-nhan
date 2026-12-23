@@ -10,11 +10,15 @@ jobs:
           command: |
             cd so_tay_ca_nhan
             if [ ! -d android ]; then
-              flutter create --platforms=android --org vn.cohai --project-name so_tay_ca_nhan --no-pub .
+              flutter create --platforms=android --org vn.cohai --project-name so_tay_ca_nhan --no-pub . || true
+              if [ ! -d android ]; then
+                echo "ERROR: flutter create did not produce an android directory"
+                exit 1
+              fi
             fi
       - run:
           name: Force compileSdk 36 for Android library plugins
-          command: printf '\nsubprojects {\n    afterEvaluate {\n        (extensions.findByName("android") as? com.android.build.gradle.BaseExtension)?.compileSdkVersion(36)\n    }\n}\n' >> so_tay_ca_nhan/android/build.gradle.kts
+          command: printf '\nsubprojects {\n    plugins.withId("com.android.library") {\n        (extensions.findByName("android") as? com.android.build.gradle.BaseExtension)?.compileSdkVersion(36)\n    }\n    plugins.withId("com.android.application") {\n        (extensions.findByName("android") as? com.android.build.gradle.BaseExtension)?.compileSdkVersion(36)\n    }\n}\n' >> so_tay_ca_nhan/android/build.gradle.kts
       - run:
           name: Flutter pub get
           command: |
